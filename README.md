@@ -1,7 +1,7 @@
-# Terraform Provider fo Hetzner Zonefiles
-Instead of managing [hcloud_zone](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone) and multiple [hcloud_zone_rrset](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone_rrset) records, manage a single `hetzner_zonefile` record like this:
+# Terraform Provider for Hetzner Zonefiles - hetznerzone
+Instead of managing [hcloud_zone](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone) and multiple [hcloud_zone_rrset](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone_rrset) records, manage a single `hetznerzone_file` record like this:
 ```
-resource "hetzner_zonefile" {
+resource "hetznerzone_file" {
     content <<EOT
 $ORIGIN example.com.
 $TTL 600
