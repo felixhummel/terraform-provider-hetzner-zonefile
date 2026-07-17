@@ -1984,7 +1984,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: the finished provider.
 - Produces: registry-ready repo; `make docs` regenerates documentation.
 
-- [ ] **Step 1: Write the example configs**
+- [x] **Step 1: Write the example configs**
 
 `examples/provider/provider.tf`:
 
@@ -2031,7 +2031,7 @@ resource "hetznerzone_file" "example" {
 terraform import hetznerzone_file.example example.com
 ```
 
-- [ ] **Step 2: Rewrite README.md**
+- [x] **Step 2: Rewrite README.md**
 
 Replace the whole file with:
 
@@ -2109,7 +2109,7 @@ zonefile comparison. Structure follows the official
 [terraform-provider-hcloud](https://github.com/hetznercloud/terraform-provider-hcloud).
 ````
 
-- [ ] **Step 3: Release packaging**
+- [x] **Step 3: Release packaging**
 
 `terraform-registry-manifest.json`:
 
@@ -2167,12 +2167,12 @@ changelog:
   disable: true
 ```
 
-- [ ] **Step 4: Generate registry docs**
+- [x] **Step 4: Generate registry docs**
 
 Run: `make docs`
 Expected: `docs/index.md` and `docs/resources/file.md` generated from the schema descriptions and example files (tfplugindocs downloads a terraform binary on first run; network required). `docs/superpowers/` stays untouched — if tfplugindocs complains about it, note the conflict in the spec's open item 4 and keep going.
 
-- [ ] **Step 5: Full verification**
+- [x] **Step 5: Full verification**
 
 ```bash
 make test && make build && go vet ./...
@@ -2180,7 +2180,7 @@ make test && make build && go vet ./...
 
 Expected: everything green.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add examples/ README.md .goreleaser.yml terraform-registry-manifest.json docs/ Makefile

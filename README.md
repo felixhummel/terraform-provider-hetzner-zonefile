@@ -1,28 +1,71 @@
-# Terraform Provider for Hetzner Zonefiles - hetznerzone
-Instead of managing [hcloud_zone](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone) and multiple [hcloud_zone_rrset](https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs/resources/zone_rrset) records, manage a single `hetznerzone_file` record like this:
+# Terraform Provider for Hetzner Zonefiles
+
+Manage an entire [Hetzner DNS](https://docs.hetzner.cloud/reference/cloud#zones) zone
+as a single BIND zonefile, instead of composing `hcloud_zone` and many
+`hcloud_zone_rrset` resources:
+
+```hcl
+terraform {
+  required_providers {
+    hetznerzone = {
+      source = "felixhummel/hetznerzone"
+    }
+  }
+}
+
+provider "hetznerzone" {} # token from HCLOUD_TOKEN, or token = "..."
+
+resource "hetznerzone_file" "example" {
+  content = file("${path.module}/example.com.zone")
+}
 ```
-resource "hetznerzone_file" {
-    content <<EOT
-$ORIGIN example.com.
-$TTL 600
-; SOA Records
-@		IN	SOA	hydrogen.ns.hetzner.com. dns.hetzner.com. 2022051906 86400 10800 3600000 3600
-; NS Records
-@		IN	NS	helium.ns.hetzner.de.
-@		IN	NS	hydrogen.ns.hetzner.com.
-@		IN	NS	oxygen.ns.hetzner.com.
-; A Records
-*		IN	A	127.0.0.1
-@		IN	A	127.0.0.1
-; AAAA Records
-*		IN	AAAA	::1
-@		IN	AAAA	::1
-EOT
+
+The zone name comes from the `$ORIGIN` directive (required). Comparison is
+semantic: formatting, record order, comments, and the Hetzner-managed SOA
+serial never cause diffs, while real record changes — including edits made in
+the Hetzner console — show up as honest drift.
+
+## Attributes
+
+| Attribute | Type | Description |
+|---|---|---|
+| `content` | string, required | BIND zonefile with `$ORIGIN` |
+| `labels` | map(string), optional | Hetzner zone labels |
+| `delete_protection` | bool, optional | must be `false` before destroy |
+| `id` | computed | zone ID |
+| `name` | computed | zone name from `$ORIGIN`; change forces replacement |
+| `authoritative_nameservers` | computed list | assigned Hetzner nameservers |
+
+## Import
+
+    terraform import hetznerzone_file.example example.com
+
+## Local development
+
+    make install
+
+`~/.terraformrc`:
+
+```hcl
+provider_installation {
+  dev_overrides {
+    "felixhummel/hetznerzone" = "/home/felix/go/bin"
+  }
+  direct {}
+}
 ```
 
+## Testing
 
-## Implementation Notes
-Uses the official Hetzner Cloud API endpoints to
+    make test                     # unit tests, no network
+    HCLOUD_TOKEN=... make testacc # acceptance tests against the real API
 
-- [Export a Zone file](https://docs.hetzner.cloud/reference/cloud#tag/zones/get_zone_zonefile)
-- [Import a Zone file](https://docs.hetzner.cloud/reference/cloud#tag/zone-actions/import_zone_zonefile)
+## Implementation notes
+
+Built on the official [hcloud-go](https://github.com/hetznercloud/hcloud-go)
+client and its zonefile
+[export](https://docs.hetzner.cloud/reference/cloud#zones-export-a-zone-file) /
+[import](https://docs.hetzner.cloud/reference/cloud#zone-actions-import-a-zone-file)
+endpoints, with [miekg/dns](https://github.com/miekg/dns) for semantic
+zonefile comparison. Structure follows the official
+[terraform-provider-hcloud](https://github.com/hetznercloud/terraform-provider-hcloud).
