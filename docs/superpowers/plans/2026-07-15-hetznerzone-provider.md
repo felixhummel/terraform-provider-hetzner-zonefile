@@ -297,7 +297,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 - Consumes: nothing.
 - Produces: `func Origin(zonefile string) (string, error)` — returns the zone name from the first `$ORIGIN` directive, lowercase, without trailing dot (`"example.com"`). Errors when the directive is missing, malformed, or names the root zone.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `internal/zonetext/origin_test.go`:
 
@@ -406,12 +406,12 @@ func TestOrigin(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./internal/zonetext/ -v`
 Expected: FAIL to build with `undefined: Origin`.
 
-- [ ] **Step 3: Implement Origin**
+- [x] **Step 3: Implement Origin**
 
 `internal/zonetext/origin.go`:
 
@@ -464,12 +464,12 @@ func Origin(zonefile string) (string, error) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./internal/zonetext/ -v`
 Expected: PASS (all `TestOrigin` subtests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add internal/zonetext/
