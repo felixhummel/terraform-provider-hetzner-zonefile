@@ -36,7 +36,7 @@
 - Consumes: nothing (first task).
 - Produces: `provider.New(version string) func() provider.Provider` (used by `main.go`, acceptance tests); `provider.TypeName = "hetznerzone"`; provider `Configure` stores `*hcloud.Client` in `resp.ResourceData`.
 
-- [ ] **Step 1: Initialize module and pin dependencies**
+- [x] **Step 1: Initialize module and pin dependencies**
 
 ```bash
 cd /home/felix/hacks/terraform-provider-hetzner-zonefile
@@ -49,7 +49,7 @@ go get github.com/hashicorp/terraform-plugin-testing@v1.16.0
 
 Expected: `go.mod` created listing the four requirements.
 
-- [ ] **Step 2: Create `.gitignore`**
+- [x] **Step 2: Create `.gitignore`**
 
 ```gitignore
 terraform-provider-hetznerzone
@@ -60,7 +60,7 @@ dist/
 .terraform.lock.hcl
 ```
 
-- [ ] **Step 3: Create `Makefile`**
+- [x] **Step 3: Create `Makefile`**
 
 ```make
 default: build
@@ -83,7 +83,7 @@ docs:
 .PHONY: default build install test testacc docs
 ```
 
-- [ ] **Step 4: Write the failing provider test**
+- [x] **Step 4: Write the failing provider test**
 
 `internal/provider/provider_test.go`:
 
@@ -123,12 +123,12 @@ func TestSchema(t *testing.T) {
 }
 ```
 
-- [ ] **Step 5: Run test to verify it fails**
+- [x] **Step 5: Run test to verify it fails**
 
 Run: `go test ./internal/provider/ -v`
 Expected: FAIL to build with `undefined: New`.
 
-- [ ] **Step 6: Implement the provider**
+- [x] **Step 6: Implement the provider**
 
 `internal/provider/provider.go`:
 
@@ -233,7 +233,7 @@ func (p *ZoneProvider) DataSources(_ context.Context) []func() datasource.DataSo
 }
 ```
 
-- [ ] **Step 7: Create `main.go`**
+- [x] **Step 7: Create `main.go`**
 
 ```go
 package main
@@ -266,7 +266,7 @@ func main() {
 }
 ```
 
-- [ ] **Step 8: Tidy, test, build**
+- [x] **Step 8: Tidy, test, build**
 
 ```bash
 go mod tidy
@@ -276,7 +276,7 @@ go build ./...
 
 Expected: `TestMetadata` and `TestSchema` PASS, build succeeds.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add go.mod go.sum .gitignore Makefile main.go internal/provider/

@@ -1,0 +1,7 @@
+terraform-provider-hetznerzone
+dist/
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl
+.ai-jail
