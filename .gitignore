@@ -5,3 +5,4 @@ dist/
 *.tfstate.backup
 .terraform.lock.hcl
 .ai-jail
+*mise.local.toml
