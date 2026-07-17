@@ -1,4 +1,5 @@
 # Terraform Provider for Hetzner Zonefiles
+WARNING: This is vibe-coded. It would not exist otherwise. See [docs/superpowers/]().
 
 Manage an entire [Hetzner DNS](https://docs.hetzner.cloud/reference/cloud#zones) zone
 as a single BIND zonefile, instead of composing `hcloud_zone` and many
@@ -24,6 +25,7 @@ The zone name comes from the `$ORIGIN` directive (required). Comparison is
 semantic: formatting, record order, comments, and the Hetzner-managed SOA
 serial never cause diffs, while real record changes — including edits made in
 the Hetzner console — show up as honest drift.
+This is made possible by [miekg/dns: DNS library in Go](https://github.com/miekg/dns).
 
 ## Attributes
 
