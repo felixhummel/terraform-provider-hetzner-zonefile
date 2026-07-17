@@ -12,6 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
+
+	"github.com/felixhummel/terraform-provider-hetznerzone/internal/zonefile"
 )
 
 // TypeName is the provider type name and the prefix of all resource names.
@@ -89,8 +91,9 @@ func (p *ZoneProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 }
 
 func (p *ZoneProvider) Resources(_ context.Context) []func() resource.Resource {
-	// The hetznerzone_file resource is registered in a later task.
-	return nil
+	return []func() resource.Resource{
+		zonefile.NewResource,
+	}
 }
 
 func (p *ZoneProvider) DataSources(_ context.Context) []func() datasource.DataSource {

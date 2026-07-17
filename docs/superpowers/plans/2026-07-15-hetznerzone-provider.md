@@ -988,7 +988,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `(m *model) applyZone(ctx, *hcloud.Zone) diag.Diagnostics` and `(m *model) labelMap(ctx) (map[string]string, diag.Diagnostics)` — used by Task 6's CRUD.
   - CRUD methods exist as compile-only stubs returning a "not implemented" error; Task 6 replaces them.
 
-- [ ] **Step 1: Write the failing schema test**
+- [x] **Step 1: Write the failing schema test**
 
 `internal/zonefile/schema_test.go`:
 
@@ -1050,12 +1050,12 @@ func TestMetadataName(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./internal/zonefile/ -v`
 Expected: FAIL to build with `undefined: NewResource`.
 
-- [ ] **Step 3: Implement the model**
+- [x] **Step 3: Implement the model**
 
 `internal/zonefile/model.go`:
 
@@ -1120,7 +1120,7 @@ func (m *model) labelMap(ctx context.Context) (map[string]string, diag.Diagnosti
 }
 ```
 
-- [ ] **Step 4: Implement resource shell with schema and ModifyPlan**
+- [x] **Step 4: Implement resource shell with schema and ModifyPlan**
 
 `internal/zonefile/resource.go`:
 
@@ -1283,7 +1283,7 @@ func (r *Resource) ImportState(_ context.Context, _ resource.ImportStateRequest,
 }
 ```
 
-- [ ] **Step 5: Register the resource in the provider**
+- [x] **Step 5: Register the resource in the provider**
 
 In `internal/provider/provider.go`, add the import `"github.com/felixhummel/terraform-provider-hetznerzone/internal/zonefile"` and replace the `Resources` method:
 
@@ -1295,7 +1295,7 @@ func (p *ZoneProvider) Resources(_ context.Context) []func() resource.Resource {
 }
 ```
 
-- [ ] **Step 6: Run tests and build**
+- [x] **Step 6: Run tests and build**
 
 ```bash
 go test ./... -count=1
@@ -1304,7 +1304,7 @@ go build ./...
 
 Expected: PASS (`TestSchema`, `TestMetadataName`, plus all earlier tests), build succeeds.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add internal/zonefile/ internal/provider/provider.go
