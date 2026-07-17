@@ -33,7 +33,9 @@ func apiClient() *hcloud.Client {
 }
 
 func testZoneName() string {
-	return fmt.Sprintf("tf-acc-%06d.example", rand.IntN(1000000))
+	// Two-label registrable domain required: the API rejects .example and
+	// subdomain zones (tf-acc-1.foo.de) with "unsupported tld".
+	return fmt.Sprintf("tf-acc-%06d.de", rand.IntN(1000000))
 }
 
 func checkDestroy(s *terraform.State) error {

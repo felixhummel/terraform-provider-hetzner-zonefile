@@ -1661,7 +1661,13 @@ www IN A   127.0.0.2
 }
 ```
 
-- [ ] **Step 2: Run the probe and record findings** — **BLOCKED 2026-07-17:** no `HCLOUD_TOKEN` in the execution environment; run when a token exists, then apply the decision matrix below.
+- [x] **Step 2: Run the probe and record findings**
+
+> **Probe findings 2026-07-17** (zone `tf-probe-843614.de`):
+> 1. SOA: only the serial changed (2022051906 → 2026071700); all other fields preserved → no change, serial-zeroing suffices.
+> 2. Apex NS: exactly the imported three records exported back, nothing injected/removed → no change.
+> 3. `$ORIGIN` present in the export → fallback stays informational.
+> 4. `.example` rejected AND subdomain zones (`x.felixhummel-acctest.de`) rejected, both with "unsupported tld"; two-label registrable domains (`tf-probe-843614.de`) accepted → probe and `testZoneName` switched to `%06d.de` patterns.
 
 Run: `HCLOUD_TOKEN=... go run ./tools/probe`
 Expected: both zonefiles printed, zone deleted afterwards.
@@ -1953,7 +1959,9 @@ func TestAccZoneFile_replaceOnOriginChange(t *testing.T) {
 Run: `go vet ./... && go test ./internal/zonefile -run TestAccNothing -count=1`
 Expected: compiles cleanly, no tests run (acceptance tests skip without `TF_ACC`).
 
-- [ ] **Step 5: Run the acceptance suite** — **BLOCKED 2026-07-17:** no `HCLOUD_TOKEN` in the execution environment; Task 7 is not complete until this passes.
+- [x] **Step 5: Run the acceptance suite**
+
+> **Result 2026-07-17:** all three `TestAccZoneFile_*` tests PASS. The `PlanOnly` reformat step initially failed — not because of comparison policy (`zonetext.Equal` returned true for the exact pair), but because terraform-plugin-framework applies `StringSemanticEquals` only to Read/Create/Update responses, never during `PlanResourceChange`. Fix: `internal/zonefile/planmodifier.go` adds a `semanticEquals` plan modifier on `content` that keeps the prior state text when `zonetext.Equal` matches — comparison policy stays in zonetext, per the closing notes.
 
 Run: `HCLOUD_TOKEN=... make testacc`
 Expected: all three `TestAccZoneFile_*` tests PASS. The `PlanOnly` reformat step is the critical one — if it fails with a non-empty plan, the comparison policy needs the decision-matrix adjustments from Step 2.

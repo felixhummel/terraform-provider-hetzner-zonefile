@@ -81,6 +81,9 @@ always ignored.`,
 				MarkdownDescription: "BIND zonefile describing all records of the zone. Must contain an `$ORIGIN` directive.",
 				CustomType:          zonetext.ZonefileType{},
 				Required:            true,
+				PlanModifiers: []planmodifier.String{
+					semanticEquals{},
+				},
 			},
 			"labels": schema.MapAttribute{
 				MarkdownDescription: "Hetzner labels for the zone.",

@@ -25,7 +25,9 @@ func main() {
 	client := hcloud.NewClient(hcloud.WithToken(token))
 	ctx := context.Background()
 
-	name := fmt.Sprintf("tf-probe-%06d.example", rand.IntN(1000000))
+	// Two-label registrable domain required: the API rejects .example and
+	// subdomain zones (tf-probe-1.foo.de) with "unsupported tld".
+	name := fmt.Sprintf("tf-probe-%06d.de", rand.IntN(1000000))
 	zonefile := fmt.Sprintf(`$ORIGIN %s.
 $TTL 600
 @   IN SOA hydrogen.ns.hetzner.com. dns.hetzner.com. 2022051906 86400 10800 3600000 3600
