@@ -135,22 +135,209 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 	}
 }
 
-func (r *Resource) Create(_ context.Context, _ resource.CreateRequest, resp *resource.CreateResponse) {
-	resp.Diagnostics.AddError("Not implemented", "Create is implemented in a later task.")
+func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var plan model
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	labels, diags := plan.labelMap(ctx)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// ModifyPlan derived the name from $ORIGIN; the zonefile is imported as
+	// part of zone creation. If a step after Create fails, the zone exists
+	// but is not in state — `terraform import <name>` recovers.
+	result, _, err := r.client.Zone.Create(ctx, hcloud.ZoneCreateOpts{
+		Name:     plan.Name.ValueString(),
+		Mode:     hcloud.ZoneModePrimary,
+		Labels:   labels,
+		Zonefile: plan.Content.ValueString(),
+	})
+	if err != nil {
+		resp.Diagnostics.AddError("Creating zone", err.Error())
+		return
+	}
+
+	if result.Action != nil {
+		if err := r.client.Action.WaitFor(ctx, result.Action); err != nil {
+			resp.Diagnostics.AddError("Waiting for zone creation", err.Error())
+			return
+		}
+	}
+
+	if plan.DeleteProtection.ValueBool() {
+		action, _, err := r.client.Zone.ChangeProtection(ctx, result.Zone, hcloud.ZoneChangeProtectionOpts{
+			Delete: hcloud.Ptr(true),
+		})
+		if err != nil {
+			resp.Diagnostics.AddError("Enabling delete protection", err.Error())
+			return
+		}
+		if err := r.client.Action.WaitFor(ctx, action); err != nil {
+			resp.Diagnostics.AddError("Waiting for delete protection", err.Error())
+			return
+		}
+	}
+
+	zone, _, err := r.client.Zone.GetByID(ctx, result.Zone.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Reading back created zone", err.Error())
+		return
+	}
+	if zone == nil {
+		resp.Diagnostics.AddError("Reading back created zone", "zone disappeared after creation")
+		return
+	}
+
+	resp.Diagnostics.Append(plan.applyZone(ctx, zone)...)
+	// plan.Content stays exactly as configured: user formatting is the state.
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-func (r *Resource) Read(_ context.Context, _ resource.ReadRequest, resp *resource.ReadResponse) {
-	resp.Diagnostics.AddError("Not implemented", "Read is implemented in a later task.")
+func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var state model
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	zone, _, err := r.client.Zone.GetByID(ctx, state.ID.ValueInt64())
+	if err != nil {
+		resp.Diagnostics.AddError("Reading zone", err.Error())
+		return
+	}
+	if zone == nil {
+		resp.State.RemoveResource(ctx)
+		return
+	}
+
+	export, _, err := r.client.Zone.ExportZonefile(ctx, zone)
+	if err != nil {
+		resp.Diagnostics.AddError("Exporting zonefile", err.Error())
+		return
+	}
+
+	if state.Content.IsNull() {
+		// terraform import: no prior content, adopt the export.
+		state.Content = zonetext.NewZonefileValue(export.Zonefile)
+	} else {
+		equal, err := zonetext.Equal(state.Content.ValueString(), export.Zonefile, zone.Name)
+		if err != nil || !equal {
+			// Real drift (or content we can no longer parse): adopt the
+			// export so the plan shows a diff against the configuration.
+			state.Content = zonetext.NewZonefileValue(export.Zonefile)
+		}
+	}
+
+	resp.Diagnostics.Append(state.applyZone(ctx, zone)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-func (r *Resource) Update(_ context.Context, _ resource.UpdateRequest, resp *resource.UpdateResponse) {
-	resp.Diagnostics.AddError("Not implemented", "Update is implemented in a later task.")
+func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan, state model
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	zone := &hcloud.Zone{ID: state.ID.ValueInt64()}
+
+	// Semantic equality already filtered formatting-only changes during
+	// planning: a differing planned value means the records really changed.
+	if plan.Content.ValueString() != state.Content.ValueString() {
+		action, _, err := r.client.Zone.ImportZonefile(ctx, zone, hcloud.ZoneImportZonefileOpts{
+			Zonefile: plan.Content.ValueString(),
+		})
+		if err != nil {
+			resp.Diagnostics.AddError("Importing zonefile", err.Error())
+			return
+		}
+		if err := r.client.Action.WaitFor(ctx, action); err != nil {
+			resp.Diagnostics.AddError("Waiting for zonefile import", err.Error())
+			return
+		}
+	}
+
+	if !plan.Labels.Equal(state.Labels) {
+		labels, diags := plan.labelMap(ctx)
+		resp.Diagnostics.Append(diags...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		if _, _, err := r.client.Zone.Update(ctx, zone, hcloud.ZoneUpdateOpts{Labels: labels}); err != nil {
+			resp.Diagnostics.AddError("Updating zone labels", err.Error())
+			return
+		}
+	}
+
+	if !plan.DeleteProtection.Equal(state.DeleteProtection) {
+		action, _, err := r.client.Zone.ChangeProtection(ctx, zone, hcloud.ZoneChangeProtectionOpts{
+			Delete: hcloud.Ptr(plan.DeleteProtection.ValueBool()),
+		})
+		if err != nil {
+			resp.Diagnostics.AddError("Changing delete protection", err.Error())
+			return
+		}
+		if err := r.client.Action.WaitFor(ctx, action); err != nil {
+			resp.Diagnostics.AddError("Waiting for delete protection change", err.Error())
+			return
+		}
+	}
+
+	full, _, err := r.client.Zone.GetByID(ctx, zone.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Reading back updated zone", err.Error())
+		return
+	}
+	if full == nil {
+		resp.Diagnostics.AddError("Reading back updated zone", "zone disappeared during update")
+		return
+	}
+
+	resp.Diagnostics.Append(plan.applyZone(ctx, full)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, resp *resource.DeleteResponse) {
-	resp.Diagnostics.AddError("Not implemented", "Delete is implemented in a later task.")
+func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var state model
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	result, _, err := r.client.Zone.Delete(ctx, &hcloud.Zone{ID: state.ID.ValueInt64()})
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Deleting zone",
+			"If delete protection is enabled, set delete_protection = false and apply first. API error: "+err.Error(),
+		)
+		return
+	}
+	if result.Action != nil {
+		if err := r.client.Action.WaitFor(ctx, result.Action); err != nil {
+			resp.Diagnostics.AddError("Waiting for zone deletion", err.Error())
+			return
+		}
+	}
 }
 
-func (r *Resource) ImportState(_ context.Context, _ resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not implemented", "ImportState is implemented in a later task.")
+// ImportState accepts a zone ID or a zone name. It seeds id and name; the
+// framework then calls Read, which fills everything else including content.
+func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	zone, _, err := r.client.Zone.Get(ctx, req.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Importing zone", err.Error())
+		return
+	}
+	if zone == nil {
+		resp.Diagnostics.AddError("Importing zone", fmt.Sprintf("zone %q not found", req.ID))
+		return
+	}
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), zone.ID)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), zone.Name)...)
 }

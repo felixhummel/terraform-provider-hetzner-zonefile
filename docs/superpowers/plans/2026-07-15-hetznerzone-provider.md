@@ -1326,7 +1326,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 There are no unit tests for this task — every path talks to the API. Verification is compile + vet here, behavior is proven by Task 7's acceptance tests.
 
-- [ ] **Step 1: Implement Create**
+- [x] **Step 1: Implement Create**
 
 Replace the `Create` stub in `internal/zonefile/resource.go`:
 
@@ -1395,7 +1395,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 }
 ```
 
-- [ ] **Step 2: Implement Read**
+- [x] **Step 2: Implement Read**
 
 ```go
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -1438,7 +1438,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 }
 ```
 
-- [ ] **Step 3: Implement Update**
+- [x] **Step 3: Implement Update**
 
 ```go
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -1508,7 +1508,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 }
 ```
 
-- [ ] **Step 4: Implement Delete and ImportState**
+- [x] **Step 4: Implement Delete and ImportState**
 
 ```go
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -1551,7 +1551,7 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 }
 ```
 
-- [ ] **Step 5: Build, vet, test**
+- [x] **Step 5: Build, vet, test**
 
 ```bash
 go build ./... && go vet ./... && go test ./... -count=1
@@ -1559,7 +1559,7 @@ go build ./... && go vet ./... && go test ./... -count=1
 
 Expected: build and vet clean; all existing tests still PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add internal/zonefile/resource.go
