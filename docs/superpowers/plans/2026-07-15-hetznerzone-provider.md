@@ -735,7 +735,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
   - `func NewZonefileValue(v string) ZonefileValue`.
   - The resource model (Task 5) declares `Content zonetext.ZonefileValue`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `internal/zonetext/type_test.go`:
 
@@ -825,12 +825,12 @@ func TestValidateAttribute(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./internal/zonetext/ -v -run 'TestStringSemanticEquals|TestValidateAttribute'`
 Expected: FAIL to build with `undefined: NewZonefileValue`.
 
-- [ ] **Step 3: Implement the custom type**
+- [x] **Step 3: Implement the custom type**
 
 `internal/zonetext/type.go`:
 
@@ -956,12 +956,12 @@ func (v ZonefileValue) ValidateAttribute(_ context.Context, req xattr.ValidateAt
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./internal/zonetext/ -v`
 Expected: PASS (all zonetext tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add internal/zonetext/
