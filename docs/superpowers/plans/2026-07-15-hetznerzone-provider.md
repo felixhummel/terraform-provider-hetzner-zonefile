@@ -494,7 +494,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 The `fallbackOrigin` exists because Hetzner's export may omit `$ORIGIN`; the resource's Read knows the zone name and passes it.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `internal/zonetext/compare_test.go`:
 
@@ -620,12 +620,12 @@ func TestEqual(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `go test ./internal/zonetext/ -v -run TestEqual`
 Expected: FAIL to build with `undefined: Equal`.
 
-- [ ] **Step 3: Implement Canonical and Equal**
+- [x] **Step 3: Implement Canonical and Equal**
 
 `internal/zonetext/compare.go`:
 
@@ -705,12 +705,12 @@ func Equal(a, b, fallbackOrigin string) (bool, error) {
 }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `go test ./internal/zonetext/ -v`
 Expected: PASS (all `TestOrigin` and `TestEqual` subtests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add internal/zonetext/
