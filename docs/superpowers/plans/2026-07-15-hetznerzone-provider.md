@@ -1583,7 +1583,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 **Requires `HCLOUD_TOKEN`.** If no token is available at execution time, write the code, verify it compiles, mark the probe/acceptance steps as blocked in the plan file, and continue — but the task is then NOT complete and must be finished when a token exists.
 
-- [ ] **Step 1: Write the probe**
+- [x] **Step 1: Write the probe**
 
 `tools/probe/main.go`:
 
@@ -1661,7 +1661,7 @@ www IN A   127.0.0.2
 }
 ```
 
-- [ ] **Step 2: Run the probe and record findings**
+- [ ] **Step 2: Run the probe and record findings** — **BLOCKED 2026-07-17:** no `HCLOUD_TOKEN` in the execution environment; run when a token exists, then apply the decision matrix below.
 
 Run: `HCLOUD_TOKEN=... go run ./tools/probe`
 Expected: both zonefiles printed, zone deleted afterwards.
@@ -1697,7 +1697,7 @@ Add a compare_test case (apex NS present vs absent → equal; non-apex NS still 
 
 *Finding 4 — `.example` zone names rejected:* change `testZoneName` (Step 3) and the probe to a pattern the API accepts, e.g. `tf-acc-%06d.felixhummel-acctest.de`; note what worked.
 
-- [ ] **Step 3: Write the acceptance tests**
+- [x] **Step 3: Write the acceptance tests**
 
 `internal/zonefile/resource_test.go`:
 
@@ -1948,17 +1948,17 @@ func TestAccZoneFile_replaceOnOriginChange(t *testing.T) {
 }
 ```
 
-- [ ] **Step 4: Compile the tests without running them**
+- [x] **Step 4: Compile the tests without running them**
 
 Run: `go vet ./... && go test ./internal/zonefile -run TestAccNothing -count=1`
 Expected: compiles cleanly, no tests run (acceptance tests skip without `TF_ACC`).
 
-- [ ] **Step 5: Run the acceptance suite**
+- [ ] **Step 5: Run the acceptance suite** — **BLOCKED 2026-07-17:** no `HCLOUD_TOKEN` in the execution environment; Task 7 is not complete until this passes.
 
 Run: `HCLOUD_TOKEN=... make testacc`
 Expected: all three `TestAccZoneFile_*` tests PASS. The `PlanOnly` reformat step is the critical one — if it fails with a non-empty plan, the comparison policy needs the decision-matrix adjustments from Step 2.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add tools/probe/ internal/zonefile/resource_test.go internal/zonetext/ docs/superpowers/plans/
